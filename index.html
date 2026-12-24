@@ -1,0 +1,53 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}Cyber Tech — WHERE IDEAS MEET SKILLS{% endblock %}
+
+{% block content %}
+<section class="home-hero" data-reveal>
+    <div class="home-hero-inner shell">
+        <p class="home-hero-brand">Cyber Tech</p>
+        <h1>Where ideas meet skills.</h1>
+        <p class="home-hero-copy">Practical technology learning to help you turn curiosity into confidence, one skill at a time.</p>
+        <a class="button button-light" href="{% url 'services' %}">Discover our services <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+
+<section class="home-about shell" id="about" data-reveal>
+    <div class="home-about-heading">
+        <p class="eyebrow">About Cyber Tech</p>
+        <h2>Learn skills you can put to work.</h2>
+    </div>
+    <div class="home-about-copy">
+        <p>We make technology easier to learn with clear course pathways, detailed notes, practical projects, and friendly ways to track your progress.</p>
+        <p>Start where you are, move at your own pace, and build the confidence to take your next step in IT.</p>
+        <a class="text-link" href="{% url 'services' %}">See all services <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+
+<section class="home-feature" data-reveal>
+    <div class="home-feature-inner shell">
+        <img src="{% static 'images/courses/python-development.jpg' %}" alt="A learner working with code at a computer" loading="lazy">
+        <div>
+            <p class="eyebrow">LEARN BY DOING</p>
+            <h2>Make each new idea a real skill.</h2>
+            <p>Every course brings together guided modules, detailed lesson notes, hands-on practice, quizzes, and progress tracking—so you always know what to learn next.</p>
+            <a class="button button-outline" href="{% url 'services' %}">Browse courses <span aria-hidden="true">→</span></a>
+        </div>
+    </div>
+</section>
+
+<section class="home-approach shell" id="how-it-works" data-reveal>
+    <div class="home-approach-heading">
+        <p class="eyebrow">A CLEAR PATH FORWARD</p>
+        <h2>Start small. Keep growing.</h2>
+        <p>Learning is easier when the next step is clear.</p>
+    </div>
+    <div class="home-approach-steps">
+        <div><span>Choose a direction</span><p>Explore IT courses and pick a skill that interests you.</p></div>
+        <div><span>Learn and practice</span><p>Work through notes, lessons, projects, and quizzes at your pace.</p></div>
+        <div><span>See your progress</span><p>Track completed lessons and keep building toward your goals.</p></div>
+    </div>
+    <a class="button button-primary" href="{% url 'services' %}">View services <span aria-hidden="true">→</span></a>
+</section>
+{% endblock %}
