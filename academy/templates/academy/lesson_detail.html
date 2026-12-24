@@ -1,0 +1,105 @@
+{% extends "academy/base.html" %}
+
+{% block title %}{{ lesson.title }} — {{ course.title }}{% endblock %}
+
+{% block content %}
+<section class="lesson-page shell">
+    <div class="lesson-breadcrumbs">
+        <a href="{% url 'my-learning' %}">My learning</a><span aria-hidden="true">/</span>
+        <a href="{% url 'course-detail' course.id %}">{{ course.title }}</a><span aria-hidden="true">/</span>
+        <span>{{ lesson.title }}</span>
+    </div>
+    <div class="lesson-layout">
+        <article class="lesson-main">
+            <div class="eyebrow">{% if lesson.module %}MODULE {{ lesson.module.order|stringformat:"02d" }} <span aria-hidden="true">·</span> {% endif %}LESSON {{ lesson.order|stringformat:"02d" }} <span aria-hidden="true">·</span> {{ lesson.estimated_minutes }} MIN</div>
+            <h1>{{ lesson.title }}</h1>
+            <p class="lesson-summary">{{ lesson.summary }}</p>
+            {% if lesson_video_url %}
+            <div class="video-frame-wrap lesson-video">
+                <iframe src="{{ lesson_video_url }}" title="{{ lesson.title }} video lesson" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            {% endif %}
+            <section class="lesson-objectives">
+                <h2>By the end of this lesson</h2>
+                <ul>{% for objective in lesson_objectives %}<li>{{ objective }}</li>{% endfor %}</ul>
+            </section>
+            <section class="lesson-reading">
+                <div class="lesson-section-top"><h2>Complete lesson notes</h2><span>Course material</span></div>
+                <div class="lesson-notes-copy">{{ lesson.lesson_notes|linebreaks }}</div>
+            </section>
+            {% if quiz_questions %}
+            <section class="lesson-quiz" id="knowledge-check">
+                <div class="lesson-section-top">
+                    <div><h2>Knowledge check</h2><p>Four applied questions · 70% to pass · Retry any time</p></div>
+                    {% if best_quiz_score != None %}<strong class="quiz-best-score">Best {{ best_quiz_score }}%</strong>{% endif %}
+                </div>
+                {% if quiz_error %}<p class="quiz-error" role="alert">{{ quiz_error }}</p>{% endif %}
+                {% if quiz_attempt %}
+                <div class="quiz-result {% if quiz_attempt.passed %}quiz-result-pass{% else %}quiz-result-retry{% endif %}" role="status">
+                    <strong>{% if quiz_attempt.passed %}Knowledge check passed{% else %}Keep practicing and try again{% endif %}</strong>
+                    <span>{{ quiz_attempt.correct_count }} of {{ quiz_attempt.total_questions }} correct · {{ quiz_attempt.score }}%</span>
+                </div>
+                <ol class="quiz-review">
+                    {% for result in quiz_results %}
+                    <li class="{% if result.is_correct %}quiz-answer-correct{% else %}quiz-answer-incorrect{% endif %}">
+                        <strong>{{ result.question.prompt }}</strong>
+                        <p>{% if result.is_correct %}Your answer is correct.{% else %}Your answer: {{ result.selected_text }}<br>Correct answer: {{ result.correct_text }}{% endif %}</p>
+                        <span>{{ result.question.explanation }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% endif %}
+                <form method="post" class="quiz-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="submit_quiz">
+                    {% for question in quiz_questions %}
+                    <fieldset class="quiz-question">
+                        <legend><span>{{ forloop.counter|stringformat:"02d" }}</span>{{ question.prompt }}</legend>
+                        {% for answer, text in question.answer_options %}
+                        <label class="quiz-option">
+                            <input type="radio" name="question_{{ question.id }}" value="{{ answer }}" {% if question.selected_answer == answer %}checked{% endif %}>
+                            <span><b>{{ answer }}</b>{{ text }}</span>
+                        </label>
+                        {% endfor %}
+                    </fieldset>
+                    {% endfor %}
+                    <button class="button button-primary" type="submit">Submit knowledge check <span aria-hidden="true">→</span></button>
+                </form>
+                {% if quiz_attempts %}
+                <details class="quiz-history">
+                    <summary>Recent attempts ({{ quiz_attempts|length }})</summary>
+                    <ul>{% for attempt in quiz_attempts %}<li>Attempt {{ forloop.counter }} · {{ attempt.score }}% · {{ attempt.submitted_at|date:"M j, Y H:i" }}{% if attempt.passed %} · Passed{% endif %}</li>{% endfor %}</ul>
+                </details>
+                {% endif %}
+            </section>
+            {% endif %}
+            <form method="post" class="lesson-complete-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_complete">
+                <input type="hidden" name="is_completed" value="{% if lesson.id in completed_ids %}false{% else %}true{% endif %}">
+                <button class="button {% if lesson.id in completed_ids %}button-outline{% else %}button-primary{% endif %}" type="submit">
+                    {% if lesson.id in completed_ids %}Mark as not complete{% else %}Mark lesson complete{% endif %}
+                    <span aria-hidden="true">{% if lesson.id in completed_ids %}↺{% else %}✓{% endif %}</span>
+                </button>
+            </form>
+            <nav class="lesson-pagination" aria-label="Lesson navigation">
+                {% if previous_lesson %}<a href="{% url 'lesson-detail' previous_lesson.id %}"><span>← Previous lesson</span><strong>{{ previous_lesson.title }}</strong></a>{% else %}<span></span>{% endif %}
+                {% if next_lesson %}<a class="lesson-next" href="{% url 'lesson-detail' next_lesson.id %}"><span>Next lesson →</span><strong>{{ next_lesson.title }}</strong></a>{% endif %}
+            </nav>
+        </article>
+        <aside class="personal-notes-panel">
+            <div class="notes-panel-heading"><span class="notes-icon">✎</span><div><h2>My notes</h2><p>Private to your account</p></div></div>
+            <form method="post" class="personal-notes-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_notes">
+                <label for="{{ notes_form.personal_notes.id_for_label }}">Your study notes</label>
+                {{ notes_form.personal_notes }}
+                <small>Only you can see these notes. Your notes are saved to this lesson and can be edited any time.</small>
+                {% for error in notes_form.personal_notes.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                <button class="button button-outline" type="submit">Save my notes</button>
+            </form>
+            <div class="notes-tip"><strong>Useful study prompts</strong><ul><li>What is the key idea?</li><li>What do I want to practice?</li><li>What question should I revisit?</li></ul></div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

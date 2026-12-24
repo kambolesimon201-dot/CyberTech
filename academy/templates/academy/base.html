@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f9fc">
+    <title>{% block title %}Cyber Tech — WHERE IDEAS MEET SKILLS{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="{% url 'home' %}" aria-label="Cyber Tech home">
+                <span>Cyber Tech</span>
+            </a>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+                <span></span><span></span>
+            </button>
+            <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+                <div class="nav-main-links">
+                    <a class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">Home</a>
+                    {% if user.is_authenticated or request.resolver_match.url_name != 'signin' and request.resolver_match.url_name != 'signup' %}
+                    <a class="nav-link{% if request.resolver_match.url_name == 'services' %} active{% endif %}" href="{% url 'services' %}">Services</a>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'contact' %} active{% endif %}" href="{% url 'contact' %}">Contact</a>
+                    {% endif %}
+                </div>
+                <div class="nav-account-links">
+                    {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'my-learning' %}">My learning</a>
+                    <form class="nav-auth-form" method="post" action="{% url 'signout' %}">{% csrf_token %}<button class="nav-link nav-signout" type="submit">Sign out</button></form>
+                    {% else %}
+                    <a class="nav-link" href="{% url 'signin' %}">Sign in</a>
+                    <a class="button button-outline nav-cta" href="{% url 'signup' %}">Create account</a>
+                    {% endif %}
+                    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.6 8.6 0 1 0 20.2 15.2Z"></path></svg>
+                        <span class="theme-toggle-label">Dark mode</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+    {% if messages %}
+    <div class="shell message-list" role="status" aria-live="polite">
+        {% for message in messages %}<p class="site-message message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    <main class="learning-main">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <div class="shell footer-main">
+            <div><a class="brand footer-brand" href="{% url 'home' %}"><span>Cyber Tech</span></a><p>WHERE IDEAS MEET SKILLS.<br>Keep learning, one step at a time.</p></div>
+            <div class="footer-links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'services' %}">Services</a>
+                <a href="{% url 'contact' %}">Contact</a>
+            </div>
+            <div class="footer-contact">
+                <p id="footer-contact">Need a hand? Give us a call.</p>
+                <a href="tel:+260772421778">+260 772 421 778</a>
+                <a href="tel:+260763517825">+260 763 517 825</a>
+                <span>© {% now "Y" %} Cyber Tech · Your learning stays yours.</span>
+            </div>
+        </div>
+    </footer>
+    <span class="custom-cursor custom-cursor-dot" aria-hidden="true"></span>
+    <span class="custom-cursor custom-cursor-ring" aria-hidden="true"></span>
+    <script src="{% static 'js/site.js' %}" defer></script>
+</body>
+</html>

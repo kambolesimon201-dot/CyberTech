@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: cyber-tech
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+    startCommand: python manage.py migrate --noinput && python manage.py seed_curriculum && gunicorn northstar.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.2
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com
+      - key: DJANGO_SECURE_PROXY_SSL_HEADER
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cyber-tech-db
+          property: connectionString
+
+databases:
+  - name: cyber-tech-db
+    databaseName: cybertech
+    user: cybertech
+    plan: 0.1c-256mb

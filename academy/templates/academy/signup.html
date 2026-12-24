@@ -1,0 +1,67 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Create your account — Cyber Tech{% endblock %}
+
+{% block content %}
+<section class="auth-shell shell">
+    <div class="auth-aside">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> WHERE IDEAS MEET SKILLS</div>
+        <h1>Your next skill<br>starts <span>here.</span></h1>
+        <p>Create your learner account to save your course progress, keep private notes, and pick up where you left off.</p>
+        <ul class="auth-benefits">
+            <li><span>✓</span> Your enrolled lessons in one place</li>
+            <li><span>✓</span> Private notes saved to your account</li>
+            <li><span>✓</span> Progress that stays yours</li>
+        </ul>
+    </div>
+    <div class="auth-card">
+        <div class="auth-card-heading">
+            <div class="eyebrow">LEARNER ACCOUNT</div>
+            <h2>Create your account</h2>
+            {% if course %}<p>You'll be enrolled in <strong>{{ course.title }}</strong> as soon as your account is ready.</p>{% else %}<p>One account for your learning and saved progress.</p>{% endif %}
+        </div>
+        <form method="post" class="stacked-form" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="course_id" value="{{ course.id|default:'' }}">
+            {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="{{ form.first_name.id_for_label }}">First name</label>
+                    {{ form.first_name }}
+                    {% for error in form.first_name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.last_name.id_for_label }}">Last name</label>
+                    {{ form.last_name }}
+                    {% for error in form.last_name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+            </div>
+            <div class="form-field">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                <small>Use 150 characters or fewer. Letters, digits, and @/./+/-/_ only.</small>
+                {% for error in form.username.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.email.id_for_label }}">Email address</label>
+                {{ form.email }}
+                <small>We use this for enrollment confirmations and account messages.</small>
+                {% for error in form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.password1.id_for_label }}">Password</label>
+                {{ form.password1 }}
+                <small>Use at least 8 characters and avoid common or all-numeric passwords.</small>
+                {% for error in form.password1.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                {{ form.password2 }}
+                {% for error in form.password2.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <button class="button button-primary auth-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{% url 'signin' %}{% if course %}?next={% url 'course-detail' course.id %}{% endif %}">Sign in</a></p>
+    </div>
+</section>
+{% endblock %}

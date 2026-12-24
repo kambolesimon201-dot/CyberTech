@@ -1,0 +1,78 @@
+{% extends "academy/base.html" %}
+
+{% block title %}{{ course.title }} — Cyber Tech{% endblock %}
+
+{% block content %}
+<section class="learning-page shell">
+    <a class="back-link" href="{% url 'my-learning' %}">← My learning</a>
+    <div class="course-overview">
+        <div class="course-overview-copy">
+            <div class="eyebrow">{{ course.category }} <span aria-hidden="true">·</span> {{ course.level }} <span aria-hidden="true">·</span> {{ course.duration }}</div>
+            <h1>{{ course.title }}</h1>
+            <p>{{ course.description }}</p>
+            <span class="course-instructor-line">Instructor · {{ course.instructor }}</span>
+        </div>
+        <div class="course-progress-panel">
+            <div class="progress-label"><span>Your course progress</span><strong>{{ progress_percent }}%</strong></div>
+            <div class="progress-track"><span style="width: {{ progress_percent }}%"></span></div>
+            <p>{{ completed_count }} of {{ lessons|length }} lessons complete</p>
+            {% if quiz_count %}<p>{{ passed_quiz_count }} of {{ quiz_count }} quizzes passed · 70% to pass</p>{% endif %}
+        </div>
+    </div>
+    <div class="learning-section-heading">
+        <h2>Course outline <span>{{ modules|length }}</span></h2>
+        <p>Work through the syllabus, practice each skill, pass its knowledge check, and finish the applied project.</p>
+    </div>
+    {% if modules %}
+    <div class="curriculum-list">
+        {% for module in modules %}
+        <section class="curriculum-module">
+            <div class="curriculum-module-heading">
+                <span>MODULE {{ module.order|stringformat:"02d" }}</span>
+                <h3>{{ module.title }}</h3>
+                <p>{{ module.summary }}</p>
+            </div>
+            <div class="curriculum-module-body">
+                <h4>Learning outcomes</h4>
+                <ul>{% for outcome in module.outcome_list %}<li>{{ outcome }}</li>{% endfor %}</ul>
+                <p class="curriculum-project"><strong>Applied practice:</strong> {{ module.project_brief }}</p>
+            </div>
+            {% for lesson in module.lesson_list %}
+            <div class="lesson-row curriculum-lesson">
+                <span class="lesson-order">{% if lesson.is_completed %}<span class="completed-check" aria-label="Completed">✓</span>{% else %}{{ lesson.order|stringformat:"02d" }}{% endif %}</span>
+                <div class="lesson-row-copy">
+                    <h4><a href="{% url 'lesson-detail' lesson.id %}">{{ lesson.title }}</a></h4>
+                    <p>{{ lesson.summary }}</p>
+                    <span>{{ lesson.estimated_minutes }} min · Detailed notes · Applied lab · 4-question quiz</span>
+                    {% if lesson.best_quiz_score != None %}
+                    <span class="lesson-quiz-status">{% if lesson.quiz_passed %}Quiz passed · best score {{ lesson.best_quiz_score }}%{% else %}Best quiz score {{ lesson.best_quiz_score }}% · 70% needed{% endif %}</span>
+                    {% endif %}
+                </div>
+                <a class="lesson-open" href="{% url 'lesson-detail' lesson.id %}" aria-label="Open module: {{ module.title }}">→</a>
+            </div>
+            {% endfor %}
+        </section>
+        {% endfor %}
+    </div>
+    {% elif lessons %}
+    <ol class="lesson-list">
+        {% for lesson in lessons %}
+        <li class="lesson-row">
+            <span class="lesson-order">{% if lesson.id in completed_ids %}<span class="completed-check" aria-label="Completed">✓</span>{% else %}{{ forloop.counter|stringformat:"02d" }}{% endif %}</span>
+            <div class="lesson-row-copy">
+                <h3><a href="{% url 'lesson-detail' lesson.id %}">{{ lesson.title }}</a></h3>
+                <p>{{ lesson.summary }}</p>
+                <span>{{ lesson.estimated_minutes }} min lesson · Notes included</span>
+            </div>
+            <a class="lesson-open" href="{% url 'lesson-detail' lesson.id %}" aria-label="Open lesson: {{ lesson.title }}">→</a>
+        </li>
+        {% endfor %}
+    </ol>
+    {% else %}
+    <div class="learning-empty compact-empty">
+        <h2>The syllabus is being prepared.</h2>
+        <p>Your enrollment is saved. Check back soon for the complete course outline and materials.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

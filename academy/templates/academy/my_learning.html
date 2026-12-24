@@ -1,0 +1,46 @@
+{% extends "academy/base.html" %}
+
+{% block title %}My learning — Cyber Tech{% endblock %}
+
+{% block content %}
+<section class="learning-page shell">
+    <div class="learning-page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LEARNING SPACE</div>
+            <h1>Welcome back, <span>{{ user.username }}</span>.</h1>
+            <p>Pick up a lesson or find a new skill to explore.</p>
+        </div>
+        <a class="button button-primary" href="{% url 'services' %}">Explore courses <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="learning-section-heading">
+        <h2>My courses <span>{{ enrollments|length }}</span></h2>
+        <p>Your enrollments, lesson progress, and course notes in one place.</p>
+    </div>
+    {% if enrollments %}
+    <div class="my-course-list">
+        {% for enrollment in enrollments %}
+        <article class="my-course-row">
+            <div class="my-course-art course-art-{{ enrollment.course.art_style }}"><span aria-hidden="true">{{ enrollment.course.art_symbol }}</span></div>
+            <div class="my-course-info">
+                <div class="course-meta"><span>{{ enrollment.course.category }}</span><span class="meta-separator">·</span><span>{{ enrollment.course.level }}</span></div>
+                <h3>{{ enrollment.course.title }}</h3>
+                <p>{{ enrollment.course.description }}</p>
+                <div class="my-course-progress">
+                    <div class="progress-label"><span>{{ enrollment.completed_count }}/{{ enrollment.lesson_count }} lessons · {{ enrollment.passed_quiz_count }}/{{ enrollment.quiz_count }} quizzes passed</span><strong>{{ enrollment.progress_percent }}%</strong></div>
+                    <div class="progress-track"><span style="width: {{ enrollment.progress_percent }}%"></span></div>
+                </div>
+            </div>
+            <a class="button button-outline course-open-button" href="{% url 'course-detail' enrollment.course_id %}">{% if enrollment.lesson_count %}Open course{% else %}Preparing lessons{% endif %} <span aria-hidden="true">→</span></a>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="learning-empty">
+        <div class="empty-mark">C</div>
+        <h2>Your first course is one step away.</h2>
+        <p>Choose a topic that interests you. Once you enroll, your lessons and notes will live here.</p>
+        <a class="button button-primary" href="{% url 'services' %}">Browse the course catalog <span aria-hidden="true">→</span></a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
